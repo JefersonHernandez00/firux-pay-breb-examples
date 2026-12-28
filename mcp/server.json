@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "co.firux/mcp",
+  "title": "Firux Pay (Bre-B Colombia)",
+  "description": "Colombia Bre-B payments MCP: check balances, sales, and create QR or dynamic-key charges.",
+  "version": "1.0.0",
+  "websiteUrl": "https://developers.firux.co/mcp",
+  "icons": [
+    {
+      "src": "https://firux.co/images/logo.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/JefersonHernandez00/firux-pay-breb-examples",
+    "source": "github",
+    "id": "1513537603"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.firux.co/mcp"
+    }
+  ]
+}

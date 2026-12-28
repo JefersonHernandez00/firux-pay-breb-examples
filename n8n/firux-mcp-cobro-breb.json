@@ -1,0 +1,66 @@
+{
+  "name": "Firux Pay MCP - Crear cobro Bre-B con llave dinamica",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "firux-crear-cobro",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-entrada",
+      "name": "Webhook Pedido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.firux.co/mcp",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.FIRUX_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"crear_cobro\",\n    \"arguments\": {\n      \"monto\": {{ Number($json.body.monto || 50000) }},\n      \"referencia_externa\": \"{{ $json.body.referencia || 'PED-N8N-001' }}\",\n      \"descripcion\": \"{{ $json.body.descripcion || 'Cobro automatizado n8n' }}\",\n      \"metodo\": \"{{ $json.body.metodo || 'llave' }}\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "id": "mcp-crear-cobro",
+      "name": "Firux MCP crear_cobro",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Pedido": {
+      "main": [
+        [
+          {
+            "node": "Firux MCP crear_cobro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "firux-pay-breb-examples"
+  }
+}

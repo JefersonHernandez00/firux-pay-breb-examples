@@ -40,6 +40,10 @@ firux-pay-breb-examples/
 │   └── app.py               # Cliente Python + FastAPI con hmac.compare_digest()
 ├── oauth/
 │   └── pkce_oauth.mjs       # Flujo completo "Conectar con Firux Pay" (OAuth 2.0 + PKCE S256)
+├── mcp/
+│   └── server.json          # Manifiesto oficial verificado en el MCP Registry (co.firux/mcp)
+├── n8n/
+│   └── firux-mcp-cobro-breb.json  # Flujo importable en n8n para crear cobros Bre-B vía MCP
 └── .env.example             # Variables de entorno de ejemplo (sin credenciales reales)
 ```
 
@@ -89,10 +93,14 @@ Si tu checkout detecta el dispositivo del cliente, crea **un solo cobro** en lug
 
 ## Servidor MCP remoto de Firux Pay (Claude, ChatGPT y n8n)
 
+[![Firux Pay MCP connector](https://glama.ai/mcp/connectors/co.firux/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/co.firux/mcp)
+
+- **Identificador oficial (Official MCP Registry):** [`co.firux/mcp`](https://registry.modelcontextprotocol.io/?q=firux) · **Glama Connectors:** [glama.ai/mcp/connectors/co.firux/mcp](https://glama.ai/mcp/connectors/co.firux/mcp) · **AI Catalog:** `https://firux.co/.well-known/ai-catalog.json`
 - **Endpoint MCP (Streamable HTTP JSON-RPC 2.0):** `https://api.firux.co/mcp`
 - **Autenticación:** OAuth 2.1 con PKCE S256 (solo el dueño de la cuenta autoriza) o llave API con permisos granulares (`Authorization: Bearer`).
 - **7 herramientas disponibles:** `ver_cuenta`, `consultar_saldo`, `listar_movimientos`, `listar_cobros`, `ver_cobro`, `crear_cobro`, `crear_orden_de_pago`.
 - **Seguridad por diseño:** solo lectura preseleccionada por defecto y **cero herramientas ni permisos para retirar, dispersar o devolver fondos**.
+- **Flujo listo para n8n:** importa [`n8n/firux-mcp-cobro-breb.json`](n8n/firux-mcp-cobro-breb.json) y define la variable `FIRUX_API_KEY`.
 - **Documentación técnica:** https://developers.firux.co/mcp
 
 ## Documentación y guías oficiales
