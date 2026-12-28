@@ -62,11 +62,19 @@ Si construyes software usado por múltiples comercios (POS, ERP, reservas, domic
 - **Colección oficial de Postman:** https://developers.firux.co/postman/conectar-con-firux-pay.json
 - **Programa de Integradores:** https://firux.co/integradores
 
+## Regla de oro para mejorar tu conversión (móvil vs. computador)
+
+Si tu checkout detecta el dispositivo del cliente, crea **un solo cobro** en lugar de generar QR y llave a la vez:
+
+- **En celular:** envía `"payment_method": "llave"` primero (la llave dinámica Bre-B se copia con 1 toque sin escanear).
+- **En computador:** envía `"payment_method": "qr"` primero.
+- **Si el comprador pide cambiar de método:** crea el nuevo intento enviando `"replaces_charge_id": "chg_id_anterior"` (o el sufijo `-2` en `external_reference`). Firux los vincula como hermanos sin cancelar el intento previo y sin castigar tu tasa de conversión.
+
 ## Otros endpoints útiles de la API
 
 | Endpoint | Para qué sirve |
 |---|---|
-| `POST /v1/charges` | Crea un cobro Bre-B con QR (`24 h`) o llave dinámica (`15 min`, `"payment_method": "llave"`). Acepta `point_of_sale_id` para proyectar en `firux.co/pantalla`. |
+| `POST /v1/charges` | Crea un cobro Bre-B con QR (`24 h`) o llave dinámica (`15 min`, `"payment_method": "llave"`). Acepta `point_of_sale_id` (para proyectar en `firux.co/pantalla`) y `replaces_charge_id` (al cambiar entre QR y llave). |
 | `GET /v1/charges/{id}` | Consulta estado (`PENDING`, `PAID`, `EXPIRED`, `FAILED`), pagador, banco y `receipt_url`. |
 | `GET /v1/points-of-sale` | Lista las cajas activas del comercio para atribuir ventas y usar pantallas del cliente. |
 | `POST /v1/payment_orders` | Crea una orden del **Verificador de Pagos** (`unique_amount`, `expected_payer_name`) que dispara `payment_order.paid` o `payment_order.review_required`. |
@@ -91,7 +99,7 @@ Si construyes software usado por múltiples comercios (POS, ERP, reservas, domic
 
 - **Portal de desarrolladores:** https://developers.firux.co
 - **Guías técnicas:** [API Bre-B](https://developers.firux.co/api-bre-b) · [Llave dinámica](https://developers.firux.co/llave-dinamica) · [Webhooks HMAC](https://developers.firux.co/webhooks) · [Dispersiones](https://developers.firux.co/dispersiones) · [Verificador por API](https://developers.firux.co/verificador) · [Servidor MCP](https://developers.firux.co/mcp)
-- **Especificación OpenAPI:** https://developers.firux.co/openapi.yaml
+- **Especificación OpenAPI:** [YAML](https://developers.firux.co/openapi.yaml) · [JSON](https://developers.firux.co/openapi.json)
 - **Estado de Bre-B hoy en tiempo real:** https://developers.firux.co/estado
 - **Guías prácticas en el blog:**
   - [Integrar pagos Bre-B en PHP, Node.js y Python con webhooks HMAC](https://firux.co/blog/integrar-bre-b-php-nodejs-python-webhooks-qr-llave-dinamica)

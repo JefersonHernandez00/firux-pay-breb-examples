@@ -42,12 +42,17 @@ if (! $valida) {
 
 $evento = json_decode($rawBody, true);
 if (($evento['type'] ?? '') === 'charge.paid') {
-    $referencia = $evento['data']['external_reference'] ?? null;
-    $monto      = $evento['data']['amount'] ?? null;
+    $referencia  = $evento['data']['external_reference'] ?? null;
+    $monto       = $evento['data']['amount'] ?? null;
+    $pagador     = $evento['data']['payer_name'] ?? null;
+    $banco       = $evento['data']['payer_bank'] ?? null;
+    $documento   = $evento['data']['payer_document'] ?? null; // enmascarado
+    $comprobante = $evento['data']['receipt_url'] ?? null;
 
     // Importante: guarda $eventId con índice único en tu base de datos para no procesar
     // dos veces el mismo pago en caso de reintento del webhook.
-    error_log(sprintf('[Firux] Pago confirmado event=%s ref=%s amount=%s', $eventId, (string) $referencia, (string) $monto));
+    error_log(sprintf('[Firux] Pago confirmado event=%s ref=%s amount=%s payer=%s bank=%s doc=%s receipt=%s',
+        $eventId, (string) $referencia, (string) $monto, (string) $pagador, (string) $banco, (string) $documento, (string) $comprobante));
 }
 
 http_response_code(200);

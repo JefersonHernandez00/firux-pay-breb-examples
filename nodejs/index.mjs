@@ -6,11 +6,27 @@ import express from 'express';
  * Documentación: https://developers.firux.co
  */
 
-export async function crearCobroBreB({ amount, externalReference, description, paymentMethod = 'llave' }) {
+export async function crearCobroBreB({
+  amount,
+  externalReference,
+  description,
+  paymentMethod = 'llave', // Buena practica: 'llave' en celular, 'qr' en computador
+  pointOfSaleId = null, // Opcional: proyecta el cobro en firux.co/pantalla
+  replacesChargeId = null, // Opcional: enlaza el intento previo si el cliente cambio de QR a llave
+}) {
   const apiKey = process.env.FIRUX_API_KEY;
   if (!apiKey) {
     throw new Error('Define FIRUX_API_KEY en tu entorno (firux_test_... o firux_live_...).');
   }
+
+  const payload = {
+    amount, // Pesos colombianos enteros
+    external_reference: externalReference,
+    description,
+    payment_method: paymentMethod,
+  };
+  if (pointOfSaleId) payload.point_of_sale_id = pointOfSaleId;
+  if (replacesChargeId) payload.replaces_charge_id = replacesChargeId;
 
   const res = await fetch('https://api.firux.co/v1/charges', {
     method: 'POST',
@@ -19,12 +35,7 @@ export async function crearCobroBreB({ amount, externalReference, description, p
       'Content-Type': 'application/json',
       'Idempotency-Key': `charge-${externalReference}`,
     },
-    body: JSON.stringify({
-      amount, // Pesos colombianos enteros
-      external_reference: externalReference,
-      description,
-      payment_method: paymentMethod,
-    }),
+    body: JSON.stringify(payload),
   });
 
   const data = await res.json();
@@ -76,7 +87,8 @@ if (process.argv[1]?.endsWith('index.mjs')) {
     const event = JSON.parse(rawBody);
     if (event.type === 'charge.paid') {
       // Guarda eventId con índice único en tu BD antes de entregar el pedido.
-      console.log('Pago Bre-B confirmado:', eventId, event.data?.external_reference, event.data?.amount);
+      // Campos útiles en event.data: external_reference, amount, payer_name, payer_bank, receipt_url.
+      console.log('Pago Bre-B confirmado:', eventId, event.data?.external_reference, event.data?.amount, event.data?.payer_bank);
     }
 
     return res.status(200).json({ received: true });

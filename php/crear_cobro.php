@@ -19,8 +19,13 @@ $payload = json_encode([
     'amount'             => 50000, // Pesos colombianos enteros ($50.000 COP)
     'external_reference' => $pedidoId,
     'description'        => 'Pedido de ejemplo ' . $pedidoId,
-    // Usa "llave" para compras desde celular (vigencia 15 min); omite el campo para QR de 24 h.
+    // Patrón recomendado: usa "llave" si el comprador está en celular (vigencia 15 min);
+    // en computador omite payment_method para mostrar QR (24 h).
     'payment_method'     => 'llave',
+    // Opcional si el comprador en computador pide cambiar de QR a llave (enlaza ambos intentos):
+    // 'replaces_charge_id' => 'chg_id_del_qr_anterior',
+    // Opcional para POS con segunda pantalla (firux.co/pantalla): saca el UUID con GET /v1/points-of-sale
+    // 'point_of_sale_id'   => 'UUID_DE_LA_CAJA',
 ], JSON_THROW_ON_ERROR);
 
 $ch = curl_init('https://api.firux.co/v1/charges');
